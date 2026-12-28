@@ -68,6 +68,9 @@ class FieldsTruncator
         if (!$this->shouldTruncateField($fieldName) || !$value) {
             return $value;
         }
+        if (!is_scalar($value)) { // strlen() throws TypeError for arrays on PHP 8
+            return $value;
+        }
         if (strlen($value) < $this->config[self::TRUNCATE_ABOVE]) {
             return $value;
         }

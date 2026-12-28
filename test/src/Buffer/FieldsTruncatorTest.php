@@ -80,6 +80,17 @@ class FieldsTruncatorTest extends \PHPUnit\Framework\TestCase
         self::assertSame($expected, $fieldsTruncator->truncate($logData));
     }
 
+    public function testTruncateLeavesArraysUntouched(): void
+    {
+        $fieldsTruncator = new FieldsTruncator(new StringLiteral('nd_requests'), $this->config);
+        $logData = [
+            'params' => ['a' => str_repeat('z', 200)],
+            'resource' => 201,
+        ];
+
+        self::assertSame($logData, $fieldsTruncator->truncate($logData));
+    }
+
     public function truncateDataProvider(): array
     {
         return [

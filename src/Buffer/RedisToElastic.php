@@ -10,6 +10,7 @@ use G4\ValueObject\IntegerNumber;
 class RedisToElastic
 {
     const LOG_TITLE = '[log]';
+    const INVALID_LOG_PREVIEW_LENGTH = 200;
 
     /**
      * @var IntegerNumber
@@ -79,6 +80,10 @@ class RedisToElastic
             foreach ($data as $key => $log) {
                 $docLength = strlen($log);
                 $logData = json_decode($log, 1);
+                if (!is_array($logData)) {
+                    $this->reportInvalidLog($log);
+                    continue;
+                }
                 $prettyLogData = $this->prettify($logData);
                 $this->data[$key] = $this->truncateLongFields($prettyLogData);
                 $this->data[$key]['doc_length'] = $docLength;
@@ -87,6 +92,18 @@ class RedisToElastic
         }
 
         return $this;
+    }
+
+    private function reportInvalidLog(string $log)
+    {
+        error_log(sprintf(
+            '%s Skipped invalid %s log (%s), length: %d, starts with: %s',
+            self::LOG_TITLE,
+            (string) $this->redisClient->getKey(),
+            json_last_error_msg(),
+            strlen($log),
+            substr($log, 0, self::INVALID_LOG_PREVIEW_LENGTH)
+        ), 0);
     }
 
     private function prettify(array $logData)

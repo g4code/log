@@ -30,7 +30,7 @@ class PrettifyJson
             return $logData;
         }
         foreach ($fields as $field) {
-            if (isset($logData[$field])) {
+            if (isset($logData[$field]) && is_scalar($logData[$field])) { // json_decode() throws TypeError for arrays on PHP 8
                 try {
                     $decodedJson = json_decode($logData[$field], true); // php 5.6 compatible
                     if (!$decodedJson) {
